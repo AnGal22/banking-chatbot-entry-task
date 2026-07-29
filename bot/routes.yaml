@@ -1,0 +1,135 @@
+welcome:
+  id: welcome
+  name: Welcome
+  message: >
+    Welcome! I am a demo banking assistant. I can help with card blocking,
+    loan information, account-data limitations or connecting you to a human agent.
+
+routes:
+  - id: card_blocking
+    name: Card Blocking
+    description: User wants to block, freeze, or report a lost or stolen card.
+    type: rag
+    corpus:
+      - corpus/card_blocking.md
+    examples:
+      - I lost my card
+      - My card was stolen
+      - Block my debit card
+      - Freeze my credit card
+      - Someone used my card without permission
+      - I think my card has been compromised
+    response_style: >
+      Be calm, concise, and action-oriented. Tell the user what to do immediately.
+
+  - id: loan_info
+    name: Loan Information
+    description: User asks about loan types, eligibility, interest rates, or required documents.
+    type: rag
+    corpus:
+      - corpus/loans.md
+    examples:
+      - What loans do you offer?
+      - Can I get a housing loan?
+      - What is the interest rate for a personal loan?
+      - What documents do I need for a loan?
+      - Am I eligible for a loan?
+    response_style: >
+      Explain loan information clearly and mention that exact eligibility depends on bank assessment.
+
+  - id: account_balance
+    name: Account Balance
+    description: User asks about their account balance, transactions, salary, or personal account data.
+    type: static
+    examples:
+      - What is my account balance?
+      - How much money do I have?
+      - Show my latest transactions
+      - Did my salary arrive?
+      - Can you show my spending this month?
+    static_response: >
+      I cannot access real account data in this demo. In a real banking system,
+      this route would call a secure account API after user authentication.
+
+  - id: small_talk
+    name: Small Talk
+    description: Greeting, thanks, goodbye, or general casual conversation.
+    type: llm
+    examples:
+      - Hello
+      - Hi
+      - Thanks
+      - Good morning
+      - Who are you?
+      - Goodbye
+    response_style: >
+      Be friendly and brief. Explain that you are a demo banking assistant.
+
+  - id: agent_handoff
+    name: Agent Handoff
+    description: User explicitly wants to speak to a human agent, advisor, employee, or customer support representative.
+    type: handoff
+    examples:
+      - I want to talk to a human
+      - Can I speak with an agent?
+      - Connect me to customer support
+      - I need a real person
+      - Transfer me to an employee
+      - I want to speak with a bank representative
+      - Can someone call me?
+      - This chatbot is not helping
+    handoff_message: >
+      I understand. I will mark this conversation for handoff to a human agent.
+      In a real banking system, a support representative would continue from here.
+
+  - id: redis_counter
+    name: Redis Counter Demo
+    description: User wants to test Redis, count something, increment a counter, or see a simple memory/state demo.
+    type: llm
+    examples:
+      - Test Redis
+      - Increment my counter
+      - Count this interaction
+      - Show me a Redis demo
+      - Can you remember how many times I clicked?
+      - Increase my demo counter
+      - How many times have I used this demo?
+    response_style: >
+      Briefly explain that this is a simple Redis proof of concept.
+      Mention the current counter value returned by the action.
+
+    on_enter:
+      script: actions/redis_counter_demo.py
+      timeout_seconds: 5
+      config:
+        counter_prefix: demo_counter
+
+  - id: weather_lookup
+    name: Weather Lookup Demo
+    description: User asks for current weather or wants to test an external API call.
+    type: llm
+    examples:
+      - What is the weather?
+      - Show me the weather
+      - What is the weather in Zagreb?
+      - Is it cold outside?
+      - Give me a weather demo
+      - Test an external API
+      - Fetch some live data
+    response_style: >
+      Explain that this is a public external API proof of concept.
+      Keep the answer short and mention the current temperature if available.
+
+    on_enter:
+      script: actions/weather_lookup_demo.py
+      timeout_seconds: 8
+      config:
+        location_name: Zagreb
+        latitude: 45.8150
+        longitude: 15.9819
+
+fallback:
+  id: fallback
+  response: >
+    I am not sure which banking topic this belongs to. Could you rephrase your question
+    or ask about card blocking, loans, account balance, or general banking help?
