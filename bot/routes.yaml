@@ -84,19 +84,35 @@ routes:
 
   - id: currency_exchange
     name: Currency Exchange
-    description: User asks for exchange rates of common currencies against EUR.
-    type: llm
+    description: User asks for an exchange rate list or the latest rates of common currencies against EUR, without converting a specific amount.
+    type: static
     examples:
       - Show the exchange rate list
       - What is the dollar exchange rate against the euro?
       - How many dollars is one euro worth?
       - Show exchange rates against EUR
-    response_style: >
-      Show the retrieved exchange rates against 1 EUR and their dates.
-      Use only data from the action and do not invent exchange rates.
+      - What are the conversion rates on different currencies right now?
+    static_response: >
+      I could not retrieve the exchange rates. Please try again later.
     on_enter:
       script: actions/currency_exchange_demo.py
-      timeout_seconds: 8
+      timeout_seconds: 30
+
+  - id: currency_conversion
+    name: Currency Conversion
+    description: User wants to convert a specific amount of money from one supported currency to another.
+    type: llm
+    examples:
+      - How much would 20 euros be worth in AUD?
+      - Convert 100 EUR to USD
+      - How much is 50 GBP in CHF?
+      - Exchange 200 USD for GBP
+    response_style: >
+      Use the action's calculated amount and rate date for conversions.
+      Do not calculate amounts yourself or invent exchange rates.
+    on_enter:
+      script: actions/currency_exchange_demo.py
+      timeout_seconds: 30
 
   - id: account_balance
     name: Account Balance
