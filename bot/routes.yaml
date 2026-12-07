@@ -22,6 +22,32 @@ routes:
     response_style: >
       Be calm, concise, and action-oriented. Tell the user what to do immediately.
 
+  - id: locations
+    name: Locations
+    description: User asks for the location, address, opening hours, or available services of a specific bank branch or ATM.
+    type: rag
+    corpus:
+      - corpus/branch_locations.md
+      - corpus/atm_locations.md
+    examples:
+      - Where is the Zagreb branch?
+      - What is the address of your Split office?
+      - What are the opening hours of the Rijeka branch?
+      - Is the Zagreb branch open on Saturdays?
+      - Where is the nearest ATM in Split
+      - Does this ATM accept cash deposits?
+      - Are ATMs open 24/7?
+      - Which services are available at the Split branch?
+      - Can I make a cash deposit at the Rijeka branch?
+      - Do you have a branch in Split?
+      - What is the maximum payout a ATM can handle?
+    response_style: >
+      Provide the requested information about the relevant branch or ATM, using only the
+      provided information. State that the details are fictional demo data. If a
+      branch is not listed, do not invent details.
+
+    
+
   - id: loan_info
     name: Loan Information
     description: User asks about loan types, eligibility, interest rates, or required documents.
@@ -36,6 +62,41 @@ routes:
       - Am I eligible for a loan?
     response_style: >
       Explain loan information clearly and mention that exact eligibility depends on bank assessment.
+
+  - id: investment_products
+    name: Investment Products
+    description: User asks about available investment products, their features, risks, fees, or how to start investing.
+    type: rag
+    corpus:
+      - corpus/investment_products.md
+    examples:
+      - What investment products do you offer?
+      - How can I start investing?
+      - Do you offer investment funds?
+      - Can I invest in bonds?
+      - What are the risks of your investment products?
+      - What fees apply to investments?
+      - What is the minimum amount I can invest?
+    response_style: >
+      Explain investment products clearly using only the provided information.
+      Do not invent returns, fees, or guarantees. If the corpus does not contain
+      the requested details, say that the information is unavailable.
+
+  - id: currency_exchange
+    name: Currency Exchange
+    description: User asks for exchange rates of common currencies against EUR.
+    type: llm
+    examples:
+      - Show the exchange rate list
+      - What is the dollar exchange rate against the euro?
+      - How many dollars is one euro worth?
+      - Show exchange rates against EUR
+    response_style: >
+      Show the retrieved exchange rates against 1 EUR and their dates.
+      Use only data from the action and do not invent exchange rates.
+    on_enter:
+      script: actions/currency_exchange_demo.py
+      timeout_seconds: 8
 
   - id: account_balance
     name: Account Balance
