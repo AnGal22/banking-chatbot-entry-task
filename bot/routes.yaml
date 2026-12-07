@@ -143,6 +143,26 @@ routes:
       I understand. I will mark this conversation for handoff to a human agent.
       In a real banking system, a support representative would continue from here.
 
+  - id: najbrzi_prst
+    name: Fastest Finger Prize Game
+    description: User explicitly wants to enter or retry entering the Fastest Finger prize game, rather than only asking about its rules or prizes.
+    type: static
+    examples:
+      - I want to enter the Fastest Finger prize game
+      - Register me for Fastest Finger
+      - I would like to take part in the prize game
+      - Can I enter the Fastest Finger game again?
+      - Sign me up for the prize competition
+      - Submit my entry to the prize game
+    static_response: >
+      Your entry could not be processed at this time. Please try again later.
+    on_enter:
+      script: actions/najbrzi_prst.py
+      timeout_seconds: 5
+      config:
+        game_prefix: nagradna_igra
+        game_id: igra_1
+
   - id: redis_counter
     name: Redis Counter Demo
     description: User wants to test Redis, count something, increment a counter, or see a simple memory/state demo.
