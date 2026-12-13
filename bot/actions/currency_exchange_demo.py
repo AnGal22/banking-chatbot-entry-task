@@ -15,17 +15,26 @@ CURRENCIES = {
 
 
 def handle(action_input: ActionInput) -> ActionResult:
-    response = requests.get(
-        "https://api.frankfurter.dev/v2/rates",
-        params={
-            "base": "EUR",
-            "quotes": ",".join(CURRENCIES),
-        },
-        timeout=5,
-    )
-    response.raise_for_status()
+    try:
+        response = requests.get(
+            "https://api.frankfurter.dev/v2/rates",
+            params={
+                "base": "EUR",
+                "quotes": ",".join(CURRENCIES),
+            },
+            timeout=5,
+        )
+        response.raise_for_status()
+        rates = response.json()
+    except requests.RequestException as exc:
+        return ActionResult(
+            ok=False,
+            error=f"Exchange rate request failed ({type(exc).__name__}).",
+            assistant_message_override=(
+                "Exchange rates are currently unavailable. Please try again later."
+            ),
+        )
 
-    rates = response.json()
     exchange_rates = [
         {
             "currency": item["quote"],

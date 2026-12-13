@@ -79,8 +79,17 @@ routes:
       - What is the minimum amount I can invest?
     response_style: >
       Explain investment products clearly using only the provided information.
-      Do not invent returns, fees, or guarantees. If the corpus does not contain
-      the requested details, say that the information is unavailable.
+      For broad questions about investments, briefly introduce the available demo
+      funds and their illustrative risk levels from the retrieved context.
+      For specific questions, focus on the requested product or detail.
+      State that these are fictional demo products, not real RBA offerings.
+      Explain that investment values can fall and the invested amount is not guaranteed.
+      Recommend speaking with a qualified financial adviser for personal investment advice.
+      Do not recommend a product to a specific customer, predict returns, promise
+      profits, or invent fees or guarantees. If the corpus does not contain the
+      requested details, say that the information is unavailable.
+      Write a natural answer to the user's question; do not repeat instructions
+      or reproduce entire corpus passages verbatim.
 
   - id: currency_exchange
     name: Currency Exchange
@@ -97,7 +106,7 @@ routes:
     on_enter:
       script: actions/currency_exchange_demo.py
       timeout_seconds: 8
-
+  
   - id: account_balance
     name: Account Balance
     description: User asks about their account balance, transactions, salary, or personal account data.
@@ -142,6 +151,25 @@ routes:
     handoff_message: >
       I understand. I will mark this conversation for handoff to a human agent.
       In a real banking system, a support representative would continue from here.
+
+  - id: najbrzi_prst_rules
+    name: Fastest Finger Game Rules
+    description: User asks about the rules, eligibility, prizes, or winner selection of the Fastest Finger prize game, without requesting registration.
+    type: rag
+    corpus:
+      - corpus/pravila_nagradne_igre_najbrzi_prst.md
+    examples:
+      - What are the rules of the Fastest Finger game?
+      - Who can participate in the prize game?
+      - What prizes can I win in Fastest Finger?
+      - Is participation in the prize game free?
+      - How are winners selected in the prize game?
+      - How many times can each user enter the game?
+      - When does the Fastest Finger game end?
+    response_style: >
+      Explain the requested rules clearly and briefly using only the provided document.
+      State that these are simulated rules for a demo game.
+      Do not claim to register the user, confirm a prize, or know how many prizes remain.
 
   - id: najbrzi_prst
     name: Fastest Finger Prize Game
