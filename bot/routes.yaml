@@ -79,39 +79,49 @@ routes:
       - What is the minimum amount I can invest?
     response_style: >
       Explain investment products clearly using only the provided information.
-      Do not invent returns, fees, or guarantees. If the corpus does not contain
-      the requested details, say that the information is unavailable.
+      For broad questions about investments, briefly introduce the available demo
+      funds and their illustrative risk levels from the retrieved context.
+      For specific questions, focus on the requested product or detail.
+      State that these are fictional demo products, not real RBA offerings.
+      Explain that investment values can fall and the invested amount is not guaranteed.
+      Recommend speaking with a qualified financial adviser for personal investment advice.
+      Do not recommend a product to a specific customer, predict returns, promise
+      profits, or invent fees or guarantees. If the corpus does not contain the
+      requested details, say that the information is unavailable.
+      Write a natural answer to the user's question; do not repeat instructions
+      or reproduce entire corpus passages verbatim.
 
   - id: currency_exchange
     name: Currency Exchange
-    description: User asks for an exchange rate list or the latest rates of common currencies against EUR, without converting a specific amount.
-    type: static
+    description: User asks for exchange rates of common currencies against EUR.
+    type: llm
     examples:
       - Show the exchange rate list
       - What is the dollar exchange rate against the euro?
       - How many dollars is one euro worth?
       - Show exchange rates against EUR
-      - What are the conversion rates on different currencies right now?
-    static_response: >
-      I could not retrieve the exchange rates. Please try again later.
+    response_style: >
+      Show the retrieved exchange rates against 1 EUR and their dates.
+      Use only data from the action and do not invent exchange rates.
     on_enter:
       script: actions/currency_exchange_demo.py
-      timeout_seconds: 30
-
+      timeout_seconds: 8
+  
   - id: currency_conversion
     name: Currency Conversion
     description: User wants to convert a specific amount of money from one supported currency to another.
-    type: llm
+    type: static
     examples:
       - How much would 20 euros be worth in AUD?
       - Convert 100 EUR to USD
       - How much is 50 GBP in CHF?
       - Exchange 200 USD for GBP
-    response_style: >
-      Use the action's calculated amount and rate date for conversions.
-      Do not calculate amounts yourself or invent exchange rates.
+      - Convert 20 dollars to euros
+      - What is 75 euros worth in Swiss francs?
+    static_response: >
+      I could not process the currency conversion. Please try again later.
     on_enter:
-      script: actions/currency_exchange_demo.py
+      script: actions/currency_conversion_demo.py
       timeout_seconds: 30
 
   - id: account_balance
@@ -158,6 +168,45 @@ routes:
     handoff_message: >
       I understand. I will mark this conversation for handoff to a human agent.
       In a real banking system, a support representative would continue from here.
+
+  - id: najbrzi_prst_rules
+    name: Fastest Finger Game Rules
+    description: User asks about the rules, eligibility, prizes, or winner selection of the Fastest Finger prize game, without requesting registration.
+    type: rag
+    corpus:
+      - corpus/pravila_nagradne_igre_najbrzi_prst.md
+    examples:
+      - What are the rules of the Fastest Finger game?
+      - Who can participate in the prize game?
+      - What prizes can I win in Fastest Finger?
+      - Is participation in the prize game free?
+      - How are winners selected in the prize game?
+      - How many times can each user enter the game?
+      - When does the Fastest Finger game end?
+    response_style: >
+      Explain the requested rules clearly and briefly using only the provided document.
+      State that these are simulated rules for a demo game.
+      Do not claim to register the user, confirm a prize, or know how many prizes remain.
+
+  - id: najbrzi_prst
+    name: Fastest Finger Prize Game
+    description: User explicitly wants to enter or retry entering the Fastest Finger prize game, rather than only asking about its rules or prizes.
+    type: static
+    examples:
+      - I want to enter the Fastest Finger prize game
+      - Register me for Fastest Finger
+      - I would like to take part in the prize game
+      - Can I enter the Fastest Finger game again?
+      - Sign me up for the prize competition
+      - Submit my entry to the prize game
+    static_response: >
+      Your entry could not be processed at this time. Please try again later.
+    on_enter:
+      script: actions/najbrzi_prst.py
+      timeout_seconds: 5
+      config:
+        game_prefix: nagradna_igra
+        game_id: igra_1
 
   - id: redis_counter
     name: Redis Counter Demo
