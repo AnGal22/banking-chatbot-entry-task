@@ -79,8 +79,17 @@ routes:
       - What is the minimum amount I can invest?
     response_style: >
       Explain investment products clearly using only the provided information.
-      Do not invent returns, fees, or guarantees. If the corpus does not contain
-      the requested details, say that the information is unavailable.
+      For broad questions about investments, briefly introduce the available demo
+      funds and their illustrative risk levels from the retrieved context.
+      For specific questions, focus on the requested product or detail.
+      State that these are fictional demo products, not real RBA offerings.
+      Explain that investment values can fall and the invested amount is not guaranteed.
+      Recommend speaking with a qualified financial adviser for personal investment advice.
+      Do not recommend a product to a specific customer, predict returns, promise
+      profits, or invent fees or guarantees. If the corpus does not contain the
+      requested details, say that the information is unavailable.
+      Write a natural answer to the user's question; do not repeat instructions
+      or reproduce entire corpus passages verbatim.
 
   - id: currency_exchange
     name: Currency Exchange
@@ -97,6 +106,78 @@ routes:
     on_enter:
       script: actions/currency_exchange_demo.py
       timeout_seconds: 8
+  
+  - id: currency_conversion
+    name: Currency Conversion
+    description: User wants to convert a specific amount of money from one supported currency to another.
+    type: static
+    examples:
+      - How much would 20 euros be worth in AUD?
+      - Convert 100 EUR to USD
+      - How much is 50 GBP in CHF?
+      - Exchange 200 USD for GBP
+      - Convert 20 dollars to euros
+      - What is 75 euros worth in Swiss francs?
+      - 20 EUR to USD
+      - 20.50 GBP to CHF
+    static_response: >
+      I could not process the currency conversion. Please try again later.
+    on_enter:
+      script: actions/currency_conversion_demo.py
+      timeout_seconds: 10
+
+  - id: payments_info
+    name: Payments and Transfers
+    description: User asks about SEPA or international transfers, payment fees, processing times, or setting up and changing a standing order.
+    type: rag
+    corpus:
+      - corpus/payments_info.md
+    examples:
+      - Do you support instant SEPA payments?
+      - What is the difference between a regular and an instant SEPA transfer?
+      - How much does an international transfer cost?
+      - What information do I need to send money abroad?
+      - How long does a payment to another country take?
+      - How do I set up a standing order?
+      - How do I change my standing order?
+      - Can I cancel a recurring bank transfer?
+      - What fee applies when I send money outside SEPA?
+      - I want to change a scheduled recurring payment
+      - Can I update the amount of my standing order?
+      - How do I edit an automatic monthly bank transfer?
+    response_style: >
+      Answer the specific payment question using only the retrieved document.
+      Keep the answer concise and do not reproduce the whole document.
+      State that the fees and procedures are fictional demo information.
+      Do not invent fees, delivery guarantees, or the status of an actual payment.
+      Explain that this chatbot provides information and cannot execute, change,
+      cancel, or track payments or standing orders. If details are missing,
+      say they are unavailable and suggest contacting bank support.
+
+  - id: savings_accounts
+    name: Savings Accounts
+    description: User asks about savings accounts, opening a savings account for a child, eligibility, or the documents required to open a savings account.
+    type: rag
+    corpus:
+      - corpus/savings_accounts.md
+    examples:
+      - What savings accounts do you offer?
+      - How do I open a savings account?
+      - Can I open a savings account for my child?
+      - I want to start saving for my daughter
+      - What documents are needed for a child savings account?
+      - Can a parent or guardian open an account for a minor?
+      - Can I add money to my savings whenever I want?
+      - What interest rate applies to your savings account?
+    response_style: >
+      Explain savings account information using only the retrieved document.
+      Keep the answer concise and focus on the requested product or requirement.
+      State that the accounts and requirements are fictional demo information.
+      Focus on the user's question and do not invent interest rates, fees,
+      guarantees, tax rules, or product eligibility. Explain that this chatbot
+      cannot open accounts or access personal savings data.
+      Do not ask the user to upload identity documents or personal information
+      in the chat. Refer account opening and missing details to bank support.
 
   - id: account_balance
     name: Account Balance
@@ -142,6 +223,25 @@ routes:
     handoff_message: >
       I understand. I will mark this conversation for handoff to a human agent.
       In a real banking system, a support representative would continue from here.
+
+  - id: najbrzi_prst_rules
+    name: Fastest Finger Game Rules
+    description: User asks about the rules, eligibility, prizes, or winner selection of the Fastest Finger prize game, without requesting registration.
+    type: rag
+    corpus:
+      - corpus/pravila_nagradne_igre_najbrzi_prst.md
+    examples:
+      - What are the rules of the Fastest Finger game?
+      - Who can participate in the prize game?
+      - What prizes can I win in Fastest Finger?
+      - Is participation in the prize game free?
+      - How are winners selected in the prize game?
+      - How many times can each user enter the game?
+      - When does the Fastest Finger game end?
+    response_style: >
+      Explain the requested rules clearly and briefly using only the provided document.
+      State that these are simulated rules for a demo game.
+      Do not claim to register the user, confirm a prize, or know how many prizes remain.
 
   - id: najbrzi_prst
     name: Fastest Finger Prize Game
