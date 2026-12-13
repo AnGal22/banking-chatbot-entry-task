@@ -2,19 +2,23 @@
 
 ## Koje ste teme odabrali?
 
-Dodao sam rute za lokacije poslovnica i bankomata (`locations`), investicijske proizvode (`investment_products`) i tečajnu listu (`currency_exchange`). Lokacije i investicijski proizvodi koriste izmišljene podatke za demonstraciju, a tečajevi se dohvaćaju iz Frankfurter API-ja.
+Dodao sam rute za lokacije poslovnica i bankomata (`locations`), investicijske proizvode (`investment_products`), plaćanja i transfere (`payments_info`), štedne račune (`savings_accounts`), tečajnu listu (`currency_exchange`) i konverziju iznosa (`currency_conversion`). Plaćanja, trajne naloge i štednju za dijete odabrao sam na temelju nepodržanih upita pronađenih u analizi razgovora. Bankarski proizvodi, uvjeti i naknade u dokumentima su izmišljeni demo podaci, a tečajevi se dohvaćaju iz Frankfurter API-ja.
 
 ## Zašto ste odabrali pojedini tip rute?
 
-Za lokacije i investicije odabrao sam `rag` jer odgovori trebaju biti utemeljeni na pripadajućim Markdown dokumentima. Za tečajeve koristim `llm` rutu s akcijom koja dohvaća podatke iz API-ja. Model oblikuje odgovor iz rezultata akcije, a pri pogrešci dohvata akcija vraća zadanu poruku preko `assistant_message_override`.
+Za lokacije, investicije, plaćanja i štednju odabrao sam `rag` jer odgovori trebaju biti utemeljeni na pripadajućim Markdown dokumentima. Za tečajeve koristim `llm` rutu s akcijom koja dohvaća podatke iz API-ja. Model oblikuje odgovor iz rezultata akcije, a pri pogrešci dohvata akcija vraća zadanu poruku preko `assistant_message_override`. Konverzija je `static` ruta s akcijom jer Python računa iznos i vraća gotov odgovor. Informativne rute za plaćanja i štednju ne izvršavaju transakcije niti otvaraju račune.
+
+Za konverziju sam prvotno planirao LLM-om izdvojiti iznos i valute iz slobodno formuliranog upita u JSON, a zatim dohvatiti tečaj i izračunati rezultat u Pythonu. Na laptopu s CPU izvođenjem pojavljivali su se timeouti: poziv modelu imao je limit od 20 sekundi, a cijela akcija 30 sekundi. Zato sada koristim jednostavan format poput `20 EUR to USD`, a za drukčije formulacije asistent traži taj format. Python dohvaća tečaj i računa iznos bez pozivanja razgovornog LLM-a.
 
 ## Kako ste birali primjere korisničkih poruka?
 
-Primjere sam pisao na engleskom, s različitim formulacijama iste namjere. Za lokacije uključio sam pitanja o adresama, radnom vremenu i uslugama, za investicije pitanja o proizvodima i rizicima, a za tečajeve prikaz liste i odnos valuta prema euru. Cilj je da router prepozna značenje upita i kad korisnik koristi drukčije riječi.
+Primjere sam pisao na engleskom, s različitim formulacijama iste namjere. Za lokacije uključio sam pitanja o adresama, radnom vremenu i uslugama, za investicije pitanja o proizvodima i rizicima, za plaćanja SEPA transfere, naknade i trajne naloge, a za štednju otvaranje računa i dokumentaciju za dijete. Tečajnu listu razlikujem od konverzije konkretnog iznosa. Cilj je da router prepozna značenje upita i kad korisnik koristi drukčije riječi.
 
 ## Jeste li tijekom provjere uočili dvojbene ili pogrešno klasificirane upite?
 
-Razlikovao sam prikaz tečajne liste od konverzije konkretnog iznosa, koju sam izdvojio na eksperimentalnu granu. U provjeri investicija model je ponavljao dio uputa, pa sam doradio corpus i `response_style`. Kod tečajeva sam uočio da nakon API pogreške model dodaje nepotkrijepljene tečajeve, što sam riješio povratnom porukom iz akcije preko `assistant_message_override`.
+Razlikovao sam prikaz tečajne liste od konverzije konkretnog iznosa. U provjeri investicija model je ponavljao dio uputa pa sam doradio corpus i `response_style`. Kod tečajeva sam uočio da nakon API pogreške model dodaje nepotkrijepljene tečajeve, što sam riješio povratnom porukom iz akcije preko `assistant_message_override`.
+
+Kod novih ruta upit o promjeni iznosa automatskog mjesečnog plaćanja prvo je završio na štednji. Zbog toga sam primjere plaćanja proširio formulacijama za automatske i ponavljajuće transfere.
 
 # Zadatak 2
 
@@ -38,14 +42,6 @@ Dobitnike nakon završetka mogu dohvatiti naredbom `HGETALL` i poredati prema sp
 
 Novu igru pokrenuo bih promjenom `game_id` u `routes.yaml` i ponovnim pokretanjem API-ja naredbom `docker compose restart api`. Nova igra koristila bi novi Redis ključ, a rezultati prethodne ostali bi sačuvani.
 
-# Eksperimentalna konverzija valuta
+# Napomena o lokalnom okruženju
 
-Ruta `currency_conversion` koristi Ollamu za izdvajanje iznosa i valuta. Python dohvaća tečaj, računa rezultat pomoću `Decimal` i vraća gotovu poruku preko `assistant_message_override`.
-
-Prije provjere može se zasebno učitati model sljedećom PowerShell naredbom, izvan vremenskog ograničenja akcije:
-
-```powershell
-Invoke-RestMethod -Uri 'http://localhost:11434/api/generate' -Method Post -ContentType 'application/json' -Body '{"model":"llama3.2:3b","stream":false,"keep_alive":"30m"}' -TimeoutSec 120
-```
-
-Pričekati završetak zahtjeva, zatim poslati primjerice `Convert 20 EUR to AUD`. Akcija zadržava model u memoriji pomoću `keep_alive: "30m"`. Poziv za izdvajanje podataka ima timeout 20 sekundi, a cijela akcija 30 sekundi. Zagrijavanje smanjuje trošak početnog učitavanja; ne jamči da će samo generiranje uvijek završiti unutar tih ograničenja.
+Pri rješavanju problema s lokalnim pokretanjem promijenio sam baznu sliku u `Dockerfile` iz `python:3.12-slim` u `python:3.14-slim`. Projekt u `pyproject.toml` zahtijeva Python `>=3.13`. To je jedina izmjena Dockerfilea i odnosi se na pripremu okruženja.

@@ -1,46 +1,9 @@
-import json
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 
 import requests
-import yaml
 
 from bot.actions.currency_exchange_demo import CURRENCIES
 from core.actions_sdk import ActionInput, ActionResult, run_action
-from core.ollama_config import get_ollama_base_url
-
-
-def extract_request(text: str, model: str) -> dict:
-    response = requests.post(
-        f"{get_ollama_base_url().rstrip('/')}/api/chat",
-        json={
-            "model": model,
-            "stream": False,
-            "keep_alive": "30m",
-            "format": "json",
-            "options": {"temperature": 0, "num_predict": 100},
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "Extract amount, base and quote from the currency conversion request. "
-                        "Return only a JSON object with these three fields. "
-                        "Use a decimal string for amount without thousands separators and "
-                        "uppercase currency codes for base and quote. "
-                        "Use null for missing or ambiguous values. "
-                        "Do not invent values or perform calculations."
-                    ),
-                },
-                {"role": "user", "content": text},
-            ],
-        },
-        timeout=20,
-    )
-    response.raise_for_status()
-    details = json.loads(response.json()["message"]["content"])
-    if not isinstance(details, dict):
-        raise ValueError("The model returned an invalid currency request.")
-    return details
 
 
 def convert_currency(details: dict) -> ActionResult:
@@ -121,29 +84,19 @@ def convert_currency(details: dict) -> ActionResult:
 
 
 def handle(action_input: ActionInput) -> ActionResult:
-    try:
-        settings_path = Path(__file__).resolve().parents[1] / "settings.yaml"
-        settings = yaml.safe_load(settings_path.read_text(encoding="utf-8"))
-        details = extract_request(action_input.message.text, model=settings["llm"]["model"])
-    except requests.Timeout:
+    parts = action_input.message.text.upper().split()
+    if parts and parts[0] == "CONVERT":
+        parts = parts[1:]
+
+    if len(parts) != 4 or parts[2] != "TO":
         return ActionResult(
             ok=False,
-            error="Ollama did not complete currency extraction within 20 seconds.",
             assistant_message_override=(
-                "The currency conversion model took too long to respond. Please try again later."
-            ),
-        )
-    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
-        return ActionResult(
-            ok=False,
-            error=f"Currency extraction failed ({type(exc).__name__}).",
-            assistant_message_override=(
-                "I could not read your conversion request. Please specify an amount "
-                "and two currencies, for example: 20 EUR to AUD."
+                "Please use the format: 20 EUR to USD or convert 20 EUR to USD."
             ),
         )
 
-    return convert_currency(details)
+    return convert_currency({"amount": parts[0], "base": parts[1], "quote": parts[3]})
 
 
 if __name__ == "__main__":

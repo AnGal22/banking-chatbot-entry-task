@@ -118,11 +118,66 @@ routes:
       - Exchange 200 USD for GBP
       - Convert 20 dollars to euros
       - What is 75 euros worth in Swiss francs?
+      - 20 EUR to USD
+      - 20.50 GBP to CHF
     static_response: >
       I could not process the currency conversion. Please try again later.
     on_enter:
       script: actions/currency_conversion_demo.py
-      timeout_seconds: 30
+      timeout_seconds: 10
+
+  - id: payments_info
+    name: Payments and Transfers
+    description: User asks about SEPA or international transfers, payment fees, processing times, or setting up and changing a standing order.
+    type: rag
+    corpus:
+      - corpus/payments_info.md
+    examples:
+      - Do you support instant SEPA payments?
+      - What is the difference between a regular and an instant SEPA transfer?
+      - How much does an international transfer cost?
+      - What information do I need to send money abroad?
+      - How long does a payment to another country take?
+      - How do I set up a standing order?
+      - How do I change my standing order?
+      - Can I cancel a recurring bank transfer?
+      - What fee applies when I send money outside SEPA?
+      - I want to change a scheduled recurring payment
+      - Can I update the amount of my standing order?
+      - How do I edit an automatic monthly bank transfer?
+    response_style: >
+      Answer the specific payment question using only the retrieved document.
+      Keep the answer concise and do not reproduce the whole document.
+      State that the fees and procedures are fictional demo information.
+      Do not invent fees, delivery guarantees, or the status of an actual payment.
+      Explain that this chatbot provides information and cannot execute, change,
+      cancel, or track payments or standing orders. If details are missing,
+      say they are unavailable and suggest contacting bank support.
+
+  - id: savings_accounts
+    name: Savings Accounts
+    description: User asks about savings accounts, opening a savings account for a child, eligibility, or the documents required to open a savings account.
+    type: rag
+    corpus:
+      - corpus/savings_accounts.md
+    examples:
+      - What savings accounts do you offer?
+      - How do I open a savings account?
+      - Can I open a savings account for my child?
+      - I want to start saving for my daughter
+      - What documents are needed for a child savings account?
+      - Can a parent or guardian open an account for a minor?
+      - Can I add money to my savings whenever I want?
+      - What interest rate applies to your savings account?
+    response_style: >
+      Explain savings account information using only the retrieved document.
+      Keep the answer concise and focus on the requested product or requirement.
+      State that the accounts and requirements are fictional demo information.
+      Focus on the user's question and do not invent interest rates, fees,
+      guarantees, tax rules, or product eligibility. Explain that this chatbot
+      cannot open accounts or access personal savings data.
+      Do not ask the user to upload identity documents or personal information
+      in the chat. Refer account opening and missing details to bank support.
 
   - id: account_balance
     name: Account Balance
